@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "humanless": {
+      "type": "http",
+      "url": "https://api.usehumanless.com/mcp",
+      "headers": { "Authorization": "Bearer ${HUMANLESS_API_KEY}" }
+    }
+  }
+}

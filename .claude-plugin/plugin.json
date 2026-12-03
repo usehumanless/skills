@@ -1,0 +1,28 @@
+{
+  "name": "humanless",
+  "version": "0.1.0",
+  "description": "Test sign-up, login, email OTP, magic-link and TOTP 2FA flows on apps you own or are authorized to test. Adds the Humanless skill and the remote Humanless MCP server (disposable inboxes, TOTP codes, push-based wait for the code).",
+  "author": {
+    "name": "Ninety Nine Oranges",
+    "email": "hello@usehumanless.com",
+    "url": "https://usehumanless.com"
+  },
+  "homepage": "https://usehumanless.com",
+  "repository": "https://github.com/usehumanless/skills",
+  "license": "MIT",
+  "keywords": [
+    "testing",
+    "e2e",
+    "playwright",
+    "otp",
+    "2fa",
+    "totp",
+    "magic-link",
+    "email-testing",
+    "verification",
+    "mcp",
+    "browser-agent",
+    "qa"
+  ],
+  "privacyPolicyUrl": "https://usehumanless.com/privacy"
+}

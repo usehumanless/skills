@@ -1,0 +1,18 @@
+{
+  "name": "humanless",
+  "owner": { "name": "Ninety Nine Oranges", "email": "hello@usehumanless.com" },
+  "metadata": {
+    "description": "Humanless plugins for Claude Code: verification inboxes for testing your own app's sign-up, login and 2FA flows."
+  },
+  "plugins": [
+    {
+      "name": "humanless",
+      "source": "./",
+      "description": "Humanless skill + remote MCP server for E2E and agent testing of email OTP, magic-link and TOTP flows on apps you own or are authorized to test.",
+      "version": "0.1.0",
+      "category": "testing",
+      "homepage": "https://usehumanless.com",
+      "keywords": ["testing", "e2e", "otp", "2fa", "totp", "magic-link", "mcp"]
+    }
+  ]
+}
