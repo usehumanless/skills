@@ -19,7 +19,7 @@ Use Humanless only with applications the user owns or is authorized to test: the
 ## Setup
 
 1. The API key lives in the environment variable `HUMANLESS_API_KEY` (format `hl_live_...`). Never print it, commit it or paste it into code. Read it from the environment.
-2. If it is not set, ask the user to create a key at https://api.usehumanless.com/app and add it to `.env` (and make sure `.env` is gitignored). Identities are paid from prepaid credits ($0.01 each, top-ups from $20) or covered by a Builder/Pro plan.
+2. If it is not set, ask the user to create a key at https://api.usehumanless.com/app and add it to `.env` (and make sure `.env` is gitignored). Identities are paid from prepaid credits ($0.01 each, top-ups from $20, no subscription).
 3. Pick an interface:
    - **You are driving a browser yourself** (Playwright MCP, Chrome, computer use): use the Humanless **MCP tools**. If they are not connected, use REST with curl.
    - **You are writing test code** that runs in CI: use the **TypeScript SDK** or plain `fetch` against the REST API. Do not call MCP from test code.
@@ -128,4 +128,4 @@ More recipes (magic link, TOTP 2FA, Python, SSE) and every error code: [referenc
 
 ## Pricing (so you can tell the user)
 
-$0.01 per email/TOTP identity from prepaid credits (top-ups $20 to $5,000 in fixed amounts, one-off, no expiry while the account is active), or Builder $49/month or Pro $199/month with no per-identity charge. SMS numbers are coming soon. Full details: https://usehumanless.com/pricing.md
+$0.01 per email/TOTP identity from prepaid credits (top-ups $20 to $5,000 in fixed amounts, one-off, no expiry while the account is active). No subscription. SMS numbers are coming soon. Full details: https://usehumanless.com/pricing.md

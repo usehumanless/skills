@@ -101,7 +101,10 @@ if (!server || !plans || !limitsTs) {
   else ok(!/trial|no card|\bfree (email|trial|plan)/i.test(main), "no trial by default: the skill mentions no trial or free plan");
   ok(main.includes(`$0.0${facts.identityCents} per email/TOTP identity`), `skill states $0.0${facts.identityCents}/identity`);
   ok(main.includes(`$${facts.minTopup} to $${facts.maxTopup.toLocaleString("en-US")}`), `skill states top-ups $${facts.minTopup}..$${facts.maxTopup}`);
-  ok(price && main.includes(`Builder $${price[1]}/month`) && main.includes(`Pro $${price[2]}/month`), "skill states Builder/Pro prices");
+  // SMS_PLANS_ENABLED (default false = credits-only launch): Builder/Pro are only advertised while they are sold.
+  const smsPlans = /SMS_PLANS_ENABLED:[^\n]*/.test(appFile("src/config.ts") ?? "") ? process.env.SMS_PLANS_ENABLED === "true" : true;
+  if (smsPlans) ok(price && main.includes(`Builder $${price[1]}/month`) && main.includes(`Pro $${price[2]}/month`), "skill states Builder/Pro prices");
+  else ok(!/Builder|\$49|\$199/.test(main), "credits-only launch: the skill offers no Builder/Pro plan");
   const maxTtl = Number(/MAX_IDENTITY_TTL_SECONDS:.*default\(([\d_]+)\)/.exec(appFile("src/config.ts") ?? "")?.[1]?.replace(/_/g, ""));
   ok(main.includes(`up to ${maxTtl}`), `skill states max ttl ${maxTtl}`);
   const waitMax = /MCP_WAIT_MAX_TIMEOUT_S = (\d+)/.exec(server)?.[1];

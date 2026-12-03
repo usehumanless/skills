@@ -6,7 +6,7 @@ Agent Skill and Claude Code plugin for [Humanless](https://usehumanless.com), th
 
 ## Install
 
-You need an API key (`hl_live_...`) from https://api.usehumanless.com/app. Identities are paid from prepaid credits ($0.01 each, top-ups from $20) or covered by a Builder/Pro plan. Put the key in your environment:
+You need an API key (`hl_live_...`) from https://api.usehumanless.com/app. Identities are paid from prepaid credits ($0.01 each, top-ups from $20, no subscription). Put the key in your environment:
 
 ```bash
 export HUMANLESS_API_KEY=hl_live_...

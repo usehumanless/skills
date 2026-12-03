@@ -94,8 +94,8 @@ finally:
 | 400 | `invalid_json` | The body is not valid JSON. |
 | 400 | `invalid_domain` | `domain` is not a verified domain on this account. Omit `domain`. |
 | 401 | `unauthorized` | Missing, invalid or revoked key. Get one at https://api.usehumanless.com/app. |
-| 402 | `credits_exhausted` | Credits can't pay $0.01 for another identity (and there is no Builder/Pro plan). Nothing was created. Do not retry; the account owner tops up or subscribes at `error.details.billing_url`. Existing identities keep working. |
-| 402 | `payment_required` | SMS needs a Builder/Pro plan or prepaid credits. Use `email` or `totp`. |
+| 402 | `credits_exhausted` | Credits can't pay $0.01 for another identity. Nothing was created. Do not retry; the account owner tops up at `error.details.billing_url`. Existing identities keep working. |
+| 402 | `payment_required` | SMS isn't available on this account (SMS numbers are coming soon). Use `email` or `totp`. |
 | 402 | `sms_quota_exceeded` | Included SMS used up and credits can't pay for more. Use `email`/`totp`; existing SMS identities keep receiving. |
 | 404 | `not_found` | Unknown `identity_id` for this account. |
 | 404 | `route_not_found` | No such API route. Check the path. |
