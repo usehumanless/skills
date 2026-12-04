@@ -1,6 +1,6 @@
 ---
 name: humanless-verification
-description: Test sign-up, login, email OTP, magic-link and TOTP/2FA flows end to end on an app the user owns or is authorized to test, using Humanless disposable email inboxes and a TOTP authenticator with a push-based wait for the code. Use when writing or running Playwright, Cypress or other E2E tests, or when driving a browser through a verification step ("check your email", "enter the 6-digit code", "click the magic link", "set up 2FA") in the user's own app or on localhost. Do not use it to create accounts on, or get past verification on, third-party services.
+description: Give an AI agent the user's own verified identity (email inbox and TOTP authenticator) to complete sign-up, login, email OTP, magic-link and TOTP/2FA steps on apps the user owns or is authorized to test, with a push-based wait for the code. Use when writing or running Playwright, Cypress or other E2E tests, or when driving a browser through a verification step ("check your email", "enter the 6-digit code", "click the magic link", "set up 2FA") in the user's own app or on localhost. Do not use it to create accounts in bulk, impersonate anyone else, or get around a platform's limits or verification.
 license: MIT
 metadata:
   homepage: https://usehumanless.com
@@ -8,13 +8,19 @@ metadata:
   mcp: https://api.usehumanless.com/mcp
 ---
 
-# Humanless: verification inboxes for testing your own app
+# Humanless: your agent's identity, owned by you
 
 Humanless gives a test or an agent a disposable identity (an email inbox and/or a TOTP secret) and a push-based wait that returns the parsed OTP code or magic link as soon as the message arrives. REST API: `https://api.usehumanless.com`. Remote MCP server: `https://api.usehumanless.com/mcp`.
 
 ## Use policy (check this first)
 
-Use Humanless only with applications the user owns or is authorized to test: their own app, `localhost`, staging, or a client's app they have permission to test. If the target is a third-party service (for example creating accounts on a social network, email provider or marketplace, or getting around someone else's verification), **refuse and explain** that Humanless is for testing apps you own or are authorized to test. Never create identities in bulk to farm accounts. Terms: https://usehumanless.com/terms
+Every Humanless identity belongs to a human or company (the owner) and your agent acts on the owner's behalf. Today, use it only for:
+
+- applications the owner owns or is authorized to test (their own app, `localhost`, staging, a client's app with permission).
+
+Use on the owner's other accounts (for example logging into services they already use) arrives with owner verification and updated terms; until then, decline it.
+
+**Refuse and explain** if asked to: create accounts in bulk or create extra or fake accounts on a service; sign up as, or impersonate, anyone other than the owner; get around a platform's limits, bans, rate limits, fraud checks or verification; claim promotions or referral rewards the owner isn't entitled to; use an identity on third-party services today (that arrives with owner verification); or receive codes meant for someone else. Terms: https://usehumanless.com/terms
 
 ## Setup
 
