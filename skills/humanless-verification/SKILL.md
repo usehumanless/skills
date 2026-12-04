@@ -57,8 +57,11 @@ A second code to the same inbox (for example signup, then login) needs a **new**
 | `wait_for_verification_code` | `identity_id`, `channel?` (`any`/`email`/`sms`), `timeout_seconds?` (default 30, max 60), `since_unix_ms?` | `OTP: <code>` and/or `Magic link: <url>`; `structuredContent.status` is `received` or `timeout` |
 | `get_totp_code` | `identity_id` | `code`, `seconds_remaining` |
 | `delete_verification_identity` | `identity_id` | `{ identity_id, status: "deleted" }` (safe to repeat) |
+| `list_identities` | `include_ended?`, `limit?`, `cursor?` | identities this key can use; call it before creating a new one if your key was given identities |
 
 Errors come back as tool results with `isError: true`; the text includes the code and the next action. Follow it.
+
+If your key is an agent key scoped to specific identities, only the tools it may use are listed. An identity outside its list is `not_found`; a missing permission is `forbidden`. Don't retry `forbidden` with the same key: tell the user.
 
 ## REST with curl
 
