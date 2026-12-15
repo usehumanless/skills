@@ -62,7 +62,7 @@ for (const d of skillDirs) {
   ok(name === d.name, `${rel} name matches directory (${name})`);
   ok(/^[a-z0-9-]{1,64}$/.test(name ?? ""), `${rel} name is lowercase-hyphen, <= 64 chars`);
   ok(desc.length > 50 && desc.length <= 1024, `${rel} description is 50..1024 chars (${desc.length})`);
-  ok(/owns? or (are |is )?authorized to test/i.test(desc), `${rel} description states the use policy`);
+  ok(/owns? or (are |is )?authorized to (test|use)/i.test(desc), `${rel} description states the use policy`);
   ok(md.split("\n").length < 500, `${rel} is under 500 lines`);
   ok(/third-party/i.test(md) && /refuse/i.test(md), `${rel} tells the agent to refuse third-party use`);
   ok(!/hl_live_[A-Za-z0-9]{8,}/.test(md), `${rel} contains no real-looking key`);
@@ -93,18 +93,24 @@ if (!server || !plans || !limitsTs) {
     minTopup: num(/MIN_TOPUP_USD = ([\d_]+)/),
     maxTopup: num(/MAX_TOPUP_USD = ([\d_]+)/),
   };
-  const price = /PLAN_PRICE_USD[^=]*= \{ free: 0, builder: (\d+), pro: (\d+) \}/.exec(plans);
+  // Plans: Starter / Team / Scale are sold; the legacy Builder / Pro SMS plans only while SMS_PLANS_ENABLED=true.
+  const price = /PLAN_PRICE_USD[^=]*= \{ free: 0, starter: (\d+), team: (\d+), scale: (\d+), builder: (\d+), pro: (\d+) \}/.exec(plans);
   ok(price, "PLAN_PRICE_USD parsed");
   const main = skills["humanless-verification"] ?? "";
   ok(Number.isFinite(facts.trial), `TRIAL_IDENTITIES default parsed (${facts.trial})`);
   if (facts.trial > 0) ok(main.includes(`${facts.trial} free email/TOTP identities`) || main.includes(`${facts.trial} email/TOTP identities free`), `skill states trial = ${facts.trial}`);
   else ok(!/trial|no card|\bfree (email|trial|plan)/i.test(main), "no trial by default: the skill mentions no trial or free plan");
-  ok(main.includes(`$0.0${facts.identityCents} per email/TOTP identity`), `skill states $0.0${facts.identityCents}/identity`);
+  const cents = facts.identityCents;
+  ok(main.includes(`$${(cents / 100).toFixed(2)} per email/TOTP identity`), `skill states $${(cents / 100).toFixed(2)}/identity`);
+  const emailCents = num(/EMAIL_PER_1000_CENTS = ([\d_]+)/);
+  ok(main.includes(`$${(emailCents / 100).toFixed(2)} per 1,000 emails`), `skill states $${(emailCents / 100).toFixed(2)} per 1,000 emails`);
   ok(main.includes(`$${facts.minTopup} to $${facts.maxTopup.toLocaleString("en-US")}`), `skill states top-ups $${facts.minTopup}..$${facts.maxTopup}`);
-  // SMS_PLANS_ENABLED (default false = credits-only launch): Builder/Pro are only advertised while they are sold.
+  if (price) {
+    for (const [name, usd] of [["Starter", price[1]], ["Team", price[2]], ["Scale", price[3]]]) ok(main.includes(`${name} $${usd}/month`), `skill states ${name} $${usd}/month`);
+  }
   const smsPlans = /SMS_PLANS_ENABLED:[^\n]*/.test(appFile("src/config.ts") ?? "") ? process.env.SMS_PLANS_ENABLED === "true" : true;
-  if (smsPlans) ok(price && main.includes(`Builder $${price[1]}/month`) && main.includes(`Pro $${price[2]}/month`), "skill states Builder/Pro prices");
-  else ok(!/Builder|\$49|\$199/.test(main), "credits-only launch: the skill offers no Builder/Pro plan");
+  if (smsPlans) ok(price && main.includes(`Builder $${price[4]}/month`) && main.includes(`Pro $${price[5]}/month`), "skill states Builder/Pro prices");
+  else ok(!/Builder|\bPro \$|\$199\b/.test(main), "SMS plans off: the skill offers no legacy Builder/Pro plan");
   const maxTtl = Number(/MAX_IDENTITY_TTL_SECONDS:.*default\(([\d_]+)\)/.exec(appFile("src/config.ts") ?? "")?.[1]?.replace(/_/g, ""));
   ok(main.includes(`up to ${maxTtl}`), `skill states max ttl ${maxTtl}`);
   const waitMax = /MCP_WAIT_MAX_TIMEOUT_S = (\d+)/.exec(server)?.[1];

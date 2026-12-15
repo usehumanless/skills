@@ -2,7 +2,7 @@
 
 Full docs: https://usehumanless.com/docs/api.md · Everything in one file: https://usehumanless.com/llms-full.txt
 
-Only use these with apps the user owns or is authorized to test.
+Only use these with accounts the user owns or is authorized to use.
 
 ## Endpoints
 
@@ -94,8 +94,10 @@ finally:
 | 400 | `invalid_json` | The body is not valid JSON. |
 | 400 | `invalid_domain` | `domain` is not a verified domain on this account. Omit `domain`. |
 | 401 | `unauthorized` | Missing, invalid or revoked key. Get one at https://api.usehumanless.com/app. |
-| 402 | `credits_exhausted` | Credits can't pay $0.01 for another identity. Nothing was created. Do not retry; the account owner tops up at `error.details.billing_url`. Existing identities keep working. |
-| 402 | `payment_required` | SMS isn't available on this account (SMS numbers are coming soon). Use `email` or `totp`. |
+| 402 | `credits_exhausted` | Pay as you go: credits can't pay $0.06 for another identity. Nothing was created. Do not retry; the account owner tops up at `error.details.billing_url`. Existing identities keep working. |
+| 402 | `email_quota_exceeded` | The plan's included emails are used up and credits can't pay for more. Mail keeps arriving; new identities are refused until a top-up or upgrade. |
+| 402 | `payment_required` | SMS isn't available yet (a later add-on). Use `email` or `totp`. |
+| 429 | `plan_limit` | The plan's limit on identities active at once. Delete finished identities or upgrade (`error.details.upgrade_url`). |
 | 402 | `sms_quota_exceeded` | Included SMS used up and credits can't pay for more. Use `email`/`totp`; existing SMS identities keep receiving. |
 | 404 | `not_found` | Unknown `identity_id` for this account. |
 | 404 | `route_not_found` | No such API route. Check the path. |
@@ -115,5 +117,6 @@ finally:
 | Plan | API requests per key per minute | Identities per account per hour |
 |---|---|---|
 | Pay as you go | 120 | 30 |
-| Builder | 600 | 300 |
-| Pro | 1,800 | 1,000 |
+| Starter | 300 | 100 |
+| Team | 600 | 300 |
+| Scale | 1,800 | 1,000 |

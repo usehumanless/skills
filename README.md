@@ -1,12 +1,12 @@
 # Humanless skills and Claude Code plugin
 
-Agent Skill and Claude Code plugin for [Humanless](https://usehumanless.com), the verification inbox API and remote MCP server for E2E tests and AI agents. With it, Claude Code, Cursor, Codex and other agents can test **your own app's** sign-up, login, email OTP, magic-link and TOTP 2FA flows: create a disposable inbox, submit the form, and get the parsed code or link back the moment it arrives. No sleep loops.
+Agent Skill and Claude Code plugin for [Humanless](https://usehumanless.com/?utm_source=gh-skills&utm_medium=readme), the 2FA API and remote MCP server for AI agents and E2E tests. Your agents get past 2FA on your accounts, on any site, and Claude Code, Cursor, Codex and other agents can test your app's sign-up, login, email OTP, magic-link and TOTP 2FA flows: give the agent an authenticator, inbox or forwarded SMS, submit the form, and get the parsed code or link back the moment it arrives. No sleep loops.
 
-> **Use policy.** Only for apps you own or are authorized to test (QA, E2E suites, agents working on your own product). Not for creating accounts on, or getting past verification on, third-party services. [Terms](https://usehumanless.com/terms).
+> **Use policy.** Only for accounts you own or are authorized to use: logins you (or your organization or client) hold, and test accounts on apps you build. Not for creating accounts in bulk, signing in to accounts that aren't yours, or getting around a site's verification or fraud controls. [Terms](https://usehumanless.com/terms).
 
 ## Install
 
-You need an API key (`hl_live_...`) from https://api.usehumanless.com/app. Identities are paid from prepaid credits ($0.01 each, top-ups from $20, no subscription). Put the key in your environment:
+You need an API key (`hl_live_...`) from https://app.usehumanless.com/?utm_source=gh-skills&utm_medium=readme. Pay as you go from prepaid credits ($0.06 per identity, $0.75 per 1,000 emails, top-ups from $10) or a Starter / Team / Scale plan: https://usehumanless.com/pricing.md. Try it first with a free demo sandbox key: `POST https://api.usehumanless.com/v1/sandbox/keys`. Put the key in your environment:
 
 ```bash
 export HUMANLESS_API_KEY=hl_live_...
@@ -34,7 +34,7 @@ claude mcp add --transport http humanless https://api.usehumanless.com/mcp \
   --header "Authorization: Bearer $HUMANLESS_API_KEY"
 ```
 
-Other clients: https://usehumanless.com/docs/mcp
+Other clients: https://usehumanless.com/docs/mcp?utm_source=gh-skills&utm_medium=readme
 
 ### Tell your repo's agents
 
@@ -54,8 +54,8 @@ Paste [`snippets/AGENTS.md`](snippets/AGENTS.md) into your `AGENTS.md` or `CLAUD
 ## Links
 
 - Docs for LLMs: https://usehumanless.com/llms.txt
-- REST API: https://usehumanless.com/docs/api
-- MCP server: https://usehumanless.com/docs/mcp
+- REST API: https://usehumanless.com/docs/api?utm_source=gh-skills&utm_medium=readme
+- MCP server: https://usehumanless.com/docs/mcp?utm_source=gh-skills&utm_medium=readme
 - Pricing: https://usehumanless.com/pricing.md
 - TypeScript SDK, CLI and Playwright fixture: https://github.com/usehumanless/humanless-js (`npm i -D humanless`)
 - Python SDK: https://github.com/usehumanless/humanless-python (`pip install humanless`)

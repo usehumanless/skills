@@ -1,6 +1,6 @@
 ---
 name: humanless-verification
-description: Give an AI agent the user's own verified identity (email inbox and TOTP authenticator) to complete sign-up, login, email OTP, magic-link and TOTP/2FA steps on apps the user owns or is authorized to test, with a push-based wait for the code. Use when writing or running Playwright, Cypress or other E2E tests, or when driving a browser through a verification step ("check your email", "enter the 6-digit code", "click the magic link", "set up 2FA") in the user's own app or on localhost. Do not use it to create accounts in bulk, impersonate anyone else, or get around a platform's limits or verification.
+description: Give an AI agent the user's own verified identity (email inbox and TOTP authenticator) to complete login, email OTP, magic-link and TOTP/2FA steps on accounts the user owns or is authorized to use, on any site, with a push-based wait for the code. Use when driving a browser through a verification step ("check your email", "enter the 6-digit code", "click the magic link", "set up 2FA") on one of the user's accounts, or when writing or running Playwright, Cypress or other E2E tests of the user's own app or localhost. Do not use it to create accounts in bulk, impersonate anyone else, or get around a platform's limits or verification.
 license: MIT
 metadata:
   homepage: https://usehumanless.com
@@ -14,18 +14,17 @@ Humanless gives a test or an agent a disposable identity (an email inbox and/or 
 
 ## Use policy (check this first)
 
-Every Humanless identity belongs to a human or company (the owner) and your agent acts on the owner's behalf. Today, use it only for:
+Every Humanless identity belongs to a human or company (the owner) and your agent acts on the owner's behalf. Use it only for accounts the owner owns or is authorized to use:
 
-- applications the owner owns or is authorized to test (their own app, `localhost`, staging, a client's app with permission).
+- logins the owner (or their organization or client) holds on any site, such as their AWS, Salesforce or Shopify admin, a bank, payer or supplier portal, or a SaaS tool, with codes from an authenticator enrolled in Humanless, an inbox, or SMS forwarded from the owner's own phone;
+- test accounts on applications the owner builds, or a client's app they have permission to test (`localhost`, staging, preview).
 
-Use on the owner's other accounts (for example logging into services they already use) arrives with owner verification and updated terms; until then, decline it.
-
-**Refuse and explain** if asked to: create accounts in bulk or create extra or fake accounts on a service; sign up as, or impersonate, anyone other than the owner; get around a platform's limits, bans, rate limits, fraud checks or verification; claim promotions or referral rewards the owner isn't entitled to; use an identity on third-party services today (that arrives with owner verification); or receive codes meant for someone else. Terms: https://usehumanless.com/terms
+**Refuse and explain** if asked to: create accounts in bulk or create extra or fake accounts on a service; sign up as, or impersonate, anyone other than the owner; get around a platform's limits, bans, rate limits, fraud checks or verification; claim promotions or referral rewards the owner isn't entitled to; use an identity on third-party accounts the owner doesn't hold; or receive codes meant for someone else. Terms: https://usehumanless.com/terms
 
 ## Setup
 
 1. The API key lives in the environment variable `HUMANLESS_API_KEY` (format `hl_live_...`). Never print it, commit it or paste it into code. Read it from the environment.
-2. If it is not set, ask the user to create a key at https://api.usehumanless.com/app and add it to `.env` (and make sure `.env` is gitignored). Identities are paid from prepaid credits ($0.01 each, top-ups from $20, no subscription).
+2. If it is not set, ask the user to create a key at https://api.usehumanless.com/app and add it to `.env` (and make sure `.env` is gitignored). Pay as you go costs $0.06 per email/TOTP identity and $0.75 per 1,000 emails from prepaid credits, or the account has a plan (see Pricing below). To try Humanless before the user has a key, mint a 1-hour demo sandbox key with `POST https://api.usehumanless.com/v1/sandbox/keys` (it only works with the demo app at https://api.usehumanless.com/demo).
 3. Pick an interface:
    - **You are driving a browser yourself** (Playwright MCP, Chrome, computer use): use the Humanless **MCP tools**. If they are not connected, use REST with curl.
    - **You are writing test code** that runs in CI: use the **TypeScript SDK** or plain `fetch` against the REST API. Do not call MCP from test code.
@@ -58,6 +57,14 @@ A second code to the same inbox (for example signup, then login) needs a **new**
 | `get_totp_code` | `identity_id` | `code`, `seconds_remaining` |
 | `delete_verification_identity` | `identity_id` | `{ identity_id, status: "deleted" }` (safe to repeat) |
 | `list_identities` | `include_ended?`, `limit?`, `cursor?` | identities this key can use; call it before creating a new one if your key was given identities |
+| `enroll_authenticator` | `identity_id`, one of `otpauth_uri` / `secret` / `qr_image` (base64 PNG/JPEG), `issuer?`, `label?` | `authenticator_id` and the current code: type it to confirm the site's 2FA setup |
+| `get_authenticator_code` | `identity_id`, `authenticator_id` or `issuer` | `code`, `seconds_remaining` (and `next_code` near the end of a window) |
+| `list_authenticators` | `identity_id` | the identity's authenticators (never secrets) |
+| `store_backup_codes` | `identity_id`, `authenticator_id`, `codes` | stores the recovery codes the site showed |
+| `use_backup_code` | `identity_id`, `authenticator_id` | one unused backup code |
+| `revoke_authenticator` | `identity_id`, `authenticator_id` | revokes it |
+
+Use the authenticator tools when an account's 2FA already uses an authenticator app: enroll the site's QR code or setup key once, then call `get_authenticator_code` at every sign-in.
 
 Errors come back as tool results with `isError: true`; the text includes the code and the next action. Follow it.
 
@@ -126,8 +133,10 @@ More recipes (magic link, TOTP 2FA, Python, SSE) and every error code: [referenc
 | Status | Code | Next action |
 |---|---|---|
 | 401 | `unauthorized` | `HUMANLESS_API_KEY` is missing or wrong. Ask the user for a key from https://api.usehumanless.com/app. |
-| 402 | `credits_exhausted` | No credits left (and no plan). Do not retry. Ask the user to top up (from $20) or subscribe at `error.details.billing_url`. |
-| 402 | `payment_required` | SMS needs a paid plan or credits. Use `["email"]` or `["totp"]`. |
+| 402 | `credits_exhausted` | No credits left (and no plan). Do not retry. Ask the user to top up (from $10) or subscribe at `error.details.billing_url`. |
+| 402 | `email_quota_exceeded` | The plan's included emails are used up and credits can't pay for more. Existing identities keep receiving: reuse one, or ask the user to top up or upgrade. |
+| 429 | `plan_limit` | The plan's limit on identities active at once is reached. Delete identities you have finished with, then retry; otherwise ask the user to upgrade (`error.details.upgrade_url`). |
+| 402 | `payment_required` | SMS is not available yet (a later add-on). Use `["email"]` or `["totp"]`. |
 | 408 | `timeout` | Not a failure. Confirm the form was submitted, then wait again. |
 | 409 | `channel_not_enabled` | The identity lacks that channel. Use channel `any`, or create one that includes it. |
 | 410 | `identity_ended` | Deleted or expired. Create a new identity. |
@@ -137,4 +146,10 @@ More recipes (magic link, TOTP 2FA, Python, SSE) and every error code: [referenc
 
 ## Pricing (so you can tell the user)
 
-$0.01 per email/TOTP identity from prepaid credits (top-ups $20 to $5,000 in fixed amounts, one-off, no expiry while the account is active). No subscription. SMS numbers are coming soon. Full details: https://usehumanless.com/pricing.md
+- **Pay as you go:** $0.06 per email/TOTP identity (each lives up to 24 hours) and $0.75 per 1,000 emails received, from prepaid credits (top-ups $10 to $5,000 in fixed amounts, one-off, no expiry while the account is active).
+- **Starter $17/month** ($14/month billed annually): 10 identities active at once, 10,000 emails/month.
+- **Team $59/month** ($49/month billed annually): 50 active at once, 50,000 emails/month, per-agent scoped keys, audit log, own email domain (set up with us).
+- **Scale $169/month** ($139/month billed annually): 250 active at once, 250,000 emails/month, priority support.
+- Emails past a plan's allowance cost $0.75 per 1,000 from credits. Enterprise from $5,000/year: hello@usehumanless.com. SMS comes later as an add-on.
+
+On a plan, delete identities as soon as a task is done: they count toward the active limit until deleted or expired. Full details: https://usehumanless.com/pricing.md
