@@ -1,6 +1,6 @@
 ---
 name: humanless-verification
-description: Get an AI agent past 2FA on accounts the user owns or is authorized to use, on any site, with the user's own identity (TOTP authenticator, email inbox, a dedicated SMS number or SMS forwarded from the user's number): login, email OTP, magic-link and TOTP/2FA steps, with a push-based wait for the code. Use when driving a browser through a verification step ("check your email", "enter the 6-digit code", "click the magic link", "set up 2FA") on the user's accounts, or when writing or running Playwright, Cypress or other E2E tests of the user's app or localhost. Do not use it to create accounts in bulk, impersonate anyone else, or get around a platform's limits or verification.
+description: "Get an AI agent past 2FA on accounts the user owns or is authorized to use, on any site, with the user's own identity (TOTP authenticator, email inbox, a dedicated SMS number or SMS forwarded from the user's number): login, email OTP, magic-link and TOTP/2FA steps, with a push-based wait for the code. Use when driving a browser through a verification step (\"check your email\", \"enter the 6-digit code\", \"click the magic link\", \"set up 2FA\") on the user's accounts, or when writing or running Playwright, Cypress or other E2E tests of the user's app or localhost. Do not use it to create accounts in bulk, impersonate anyone else, or get around a platform's limits or verification."
 license: MIT
 metadata:
   homepage: https://usehumanless.com
@@ -163,6 +163,6 @@ More recipes (magic link, TOTP 2FA, Python, SSE) and every error code: [referenc
 - **Team $59/month** ($49/month billed annually): 50 active at once, 50,000 emails/month, per-agent scoped keys, audit log, own email domain (set up with us).
 - **Scale $169/month** ($139/month billed annually): 250 active at once, 250,000 emails/month, priority support.
 - Emails past a plan's allowance cost $0.75 per 1,000 from credits. Enterprise from $5,000/year: hello@usehumanless.com.
-- **SMS numbers:** dedicated receive-only US numbers, never shared between customers. From credits on any plan: $5 per number per 30 days + $0.10 per received SMS. Builder $49/month (1 number, 500 SMS) and Pro $199/month (5 numbers, 2,500 SMS), then $0.08 per SMS from credits. Some banks and fintech sites refuse VoIP-class numbers.
+- **SMS numbers:** dedicated receive-only US numbers, never shared between customers. From credits on any plan: $5 per number per 30 days + $0.10 per received SMS. Builder $49/month (1 number, 500 SMS) and Pro $199/month (5 numbers, 2,500 SMS), then $0.08 per SMS from credits. Some banks and fintech sites refuse VoIP-class numbers. Need two-way SMS? [Contact Humanless](mailto:hello@usehumanless.com) with the countries and monthly volume you need.
 
 On a plan, delete identities as soon as a task is done: they count toward the active limit until deleted or expired. Full details: https://usehumanless.com/pricing.md

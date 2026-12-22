@@ -14,6 +14,8 @@ The demo creates a temporary Humanless sandbox inbox and checks for a sample ema
 
 > **Use policy.** Only for accounts you own or are authorized to use: logins you (or your organization or client) hold, and test accounts on apps you build. Not for creating accounts in bulk, signing in to accounts that aren't yours, or getting around a site's verification or fraud controls. [Terms](https://usehumanless.com/terms).
 
+Dedicated US numbers support inbound SMS. Need two-way SMS? [Contact Humanless](mailto:hello@usehumanless.com) with the countries and monthly volume you need.
+
 ## Install
 
 For your own app, [create a key](https://app.usehumanless.com/signup?utm_source=gh-skills&utm_medium=readme). Verified accounts include 25 free email or TOTP identities per month. [See limits and SMS pricing](https://usehumanless.com/pricing.md). Set the key in your local environment without pasting it into chat.
