@@ -2,7 +2,7 @@
 
 Full docs: https://usehumanless.com/docs/api.md · Everything in one file: https://usehumanless.com/llms-full.txt
 
-Only use these with accounts the user owns or is authorized to use.
+Only use these with accounts the user owns or is authorized to use, including test accounts in the user's own apps.
 
 ## Endpoints
 
@@ -93,11 +93,11 @@ finally:
 | 400 | `invalid_request` | A body or query field is invalid; the message names it. Fix and retry. |
 | 400 | `invalid_json` | The body is not valid JSON. |
 | 400 | `invalid_domain` | `domain` is not a verified domain on this account. Omit `domain`. |
-| 401 | `unauthorized` | Missing, invalid or revoked key. Get one at https://api.usehumanless.com/app. |
-| 402 | `credits_exhausted` | Pay as you go: credits can't pay $0.06 for another identity. Nothing was created. Do not retry; the account owner tops up at `error.details.billing_url`. Existing identities keep working. |
+| 401 | `unauthorized` | Missing, invalid or revoked key. Get one at https://app.usehumanless.com. |
+| 402 | `credits_exhausted` | No free identities left this month (25 with a verified email) and credits can't pay $0.06 for another identity. Nothing was created. Do not retry; the account owner tops up at `error.details.billing_url`. Existing identities keep working. |
 | 402 | `email_quota_exceeded` | The plan's included emails are used up and credits can't pay for more. Mail keeps arriving; new identities are refused until a top-up or upgrade. |
-| 402 | `payment_required` | SMS isn't available yet (a later add-on). Use `email` or `totp`. |
-| 429 | `plan_limit` | The plan's limit on identities active at once. Delete finished identities or upgrade (`error.details.upgrade_url`). |
+| 402 | `payment_required` | SMS needs prepaid credits or a Builder/Pro plan. Ask the user to top up or upgrade (`error.details.billing_url`), or use `email` or `totp`. |
+| 429 | `plan_limit` | The limit on identities active at once (free tier: 2). Delete finished identities, add credits or upgrade (`error.details.upgrade_url`). |
 | 402 | `sms_quota_exceeded` | Included SMS used up and credits can't pay for more. Use `email`/`totp`; existing SMS identities keep receiving. |
 | 404 | `not_found` | Unknown `identity_id` for this account. |
 | 404 | `route_not_found` | No such API route. Check the path. |
@@ -116,7 +116,6 @@ finally:
 
 | Plan | API requests per key per minute | Identities per account per hour |
 |---|---|---|
-| Pay as you go | 120 | 30 |
-| Starter | 300 | 100 |
+| Free + pay as you go | 120 | 30 |
 | Team | 600 | 300 |
 | Scale | 1,800 | 1,000 |

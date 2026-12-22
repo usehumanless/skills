@@ -93,20 +93,26 @@ if (!server || !plans || !limitsTs) {
     minTopup: num(/MIN_TOPUP_USD = ([\d_]+)/),
     maxTopup: num(/MAX_TOPUP_USD = ([\d_]+)/),
   };
-  // Plans: Starter / Team / Scale are sold; the legacy Builder / Pro SMS plans only while SMS_PLANS_ENABLED=true.
+  // Plans: Starter is retired. Advertise Team / Scale and Builder / Pro SMS plans only while SMS_PLANS_ENABLED=true.
   const price = /PLAN_PRICE_USD[^=]*= \{ free: 0, starter: (\d+), team: (\d+), scale: (\d+), builder: (\d+), pro: (\d+) \}/.exec(plans);
   ok(price, "PLAN_PRICE_USD parsed");
   const main = skills["humanless-verification"] ?? "";
   ok(Number.isFinite(facts.trial), `TRIAL_IDENTITIES default parsed (${facts.trial})`);
   if (facts.trial > 0) ok(main.includes(`${facts.trial} free email/TOTP identities`) || main.includes(`${facts.trial} email/TOTP identities free`), `skill states trial = ${facts.trial}`);
-  else ok(!/trial|no card|\bfree (email|trial|plan)/i.test(main), "no trial by default: the skill mentions no trial or free plan");
+  else ok(!/free trial/i.test(main), "no free trial advertised");
+  const free = appFile("src/billing/freeTier.ts") ?? "";
+  for (const [key, label] of [["FREE_IDENTITIES_PER_PERIOD", "email/TOTP identities a month"], ["FREE_ACTIVE_IDENTITIES", "active at once"], ["FREE_AUTHENTICATORS", "TOTP authenticators in total"]]) {
+    const amount = new RegExp(key + " = ([0-9]+)").exec(free)?.[1];
+    ok(!!amount && main.includes(amount + " " + label), "free tier matches " + key);
+  }
   const cents = facts.identityCents;
   ok(main.includes(`$${(cents / 100).toFixed(2)} per email/TOTP identity`), `skill states $${(cents / 100).toFixed(2)}/identity`);
   const emailCents = num(/EMAIL_PER_1000_CENTS = ([\d_]+)/);
   ok(main.includes(`$${(emailCents / 100).toFixed(2)} per 1,000 emails`), `skill states $${(emailCents / 100).toFixed(2)} per 1,000 emails`);
   ok(main.includes(`$${facts.minTopup} to $${facts.maxTopup.toLocaleString("en-US")}`), `skill states top-ups $${facts.minTopup}..$${facts.maxTopup}`);
   if (price) {
-    for (const [name, usd] of [["Starter", price[1]], ["Team", price[2]], ["Scale", price[3]]]) ok(main.includes(`${name} $${usd}/month`), `skill states ${name} $${usd}/month`);
+    ok(!main.includes("Starter $"), "no retired Starter price");
+    for (const [name, usd] of [["Team", price[2]], ["Scale", price[3]]]) ok(main.includes(`${name} $${usd}/month`), `skill states ${name} $${usd}/month`);
   }
   const smsPlans = /SMS_PLANS_ENABLED:[^\n]*/.test(appFile("src/config.ts") ?? "") ? process.env.SMS_PLANS_ENABLED === "true" : true;
   if (smsPlans) ok(price && main.includes(`Builder $${price[4]}/month`) && main.includes(`Pro $${price[5]}/month`), "skill states Builder/Pro prices");
