@@ -130,8 +130,17 @@ if (!server || !plans || !limitsTs) {
 // ---- site copies stay in sync (when the site is present) ----
 const siteSkill = join(SITE, ".well-known/skills/humanless-verification/SKILL.md");
 if (existsSync(siteSkill)) {
-  ok(readFileSync(siteSkill, "utf8") === skills["humanless-verification"], "site /.well-known skill copy matches repo");
-  ok(readFileSync(join(SITE, "SKILL.md"), "utf8") === skills["humanless-verification"], "site /SKILL.md matches repo");
+  for (const [file, source] of [
+    [siteSkill, "well-known-skills-humanless-verification-skill"],
+    [join(SITE, "SKILL.md"), "skill"],
+  ]) {
+    const expected = skills["humanless-verification"]
+      .replace("?via=skill)", "?via=" + source + ")")
+      .replace("?via=gh-skills-demo.", "?via=" + source + "-demo.");
+    ok(readFileSync(file, "utf8") === expected, file + " matches skill with site-specific attribution");
+    const refFile = join(file, "..", "references", "api.md");
+    ok(existsSync(refFile) && readFileSync(refFile, "utf8") === read("skills/humanless-verification/references/api.md"), refFile + " matches skill reference");
+  }
   const appSdk = join(APP, "sdk/index.ts");
   if (existsSync(appSdk)) ok(readFileSync(join(SITE, "sdk/humanless.ts"), "utf8") === readFileSync(appSdk, "utf8"), "site /sdk/humanless.ts matches app repo sdk/index.ts");
   const idx = JSON.parse(readFileSync(join(SITE, ".well-known/skills/index.json"), "utf8"));
