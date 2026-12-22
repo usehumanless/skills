@@ -142,7 +142,13 @@ if (existsSync(siteSkill)) {
     ok(existsSync(refFile) && readFileSync(refFile, "utf8") === read("skills/humanless-verification/references/api.md"), refFile + " matches skill reference");
   }
   const appSdk = join(APP, "sdk/index.ts");
-  if (existsSync(appSdk)) ok(readFileSync(join(SITE, "sdk/humanless.ts"), "utf8") === readFileSync(appSdk, "utf8"), "site /sdk/humanless.ts matches app repo sdk/index.ts");
+  if (existsSync(appSdk)) {
+    // The download must work as one file, without a sibling webhook.js.
+    const entry = readFileSync(appSdk, "utf8");
+    const expected = entry.replace(/^export \{[^}]+\} from "\.\/webhook\.js";/m,
+      () => readFileSync(join(APP, "sdk/webhook.ts"), "utf8"));
+    ok(readFileSync(join(SITE, "sdk/humanless.ts"), "utf8") === expected, "site SDK matches the standalone app SDK");
+  }
   const idx = JSON.parse(readFileSync(join(SITE, ".well-known/skills/index.json"), "utf8"));
   for (const s of idx.skills) for (const f of s.files) ok(existsSync(join(SITE, ".well-known/skills", s.name, f)), `site index file ${s.name}/${f} exists`);
 } else {
